@@ -1,0 +1,43 @@
+# ============================================================
+# Dockerfile for Streamlit UI
+# ============================================================
+# Multi-stage awareness: single stage for dev simplicity.
+# In production you'd add a builder stage to install deps separately
+# and copy only the compiled artifacts.
+#
+# Build context: project root (set in docker-compose.yml)
+# ============================================================
+
+FROM python:3.11-slim
+
+# Set working directory inside container
+WORKDIR /app
+
+# Install system dependencies
+# - gcc: needed to compile some Python packages (e.g., rapidfuzz)
+# - curl: used in healthchecks if needed
+RUN apt-get update && apt-get install -y \
+    gcc \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy and install Python dependencies first (Docker layer caching)
+# This layer is only rebuilt when requirements.txt changes, not on code changes
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy project source code
+COPY . .
+
+# Expose Streamlit port
+EXPOSE 8501
+
+# Streamlit configuration via CLI flags:
+# --server.address=0.0.0.0  → listen on all interfaces (required in Docker)
+# --server.headless=true    → no browser auto-launch
+# --server.fileWatcherType=none → disable hot-reload in container (use volume mounts instead)
+CMD ["streamlit", "run", "app/main.py", \
+     "--server.address=0.0.0.0", \
+     "--server.port=8501", \
+     "--server.headless=true", \
+     "--server.fileWatcherType=none"]

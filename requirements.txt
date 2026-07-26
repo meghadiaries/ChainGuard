@@ -1,0 +1,50 @@
+# ============================================================
+# Python Dependencies — Supply Chain Knowledge Graph
+# ============================================================
+# Pin major versions for reproducibility.
+# Use `pip install -r requirements.txt` to install.
+#
+# Sections:
+#   Graph Database
+#   LLM & Orchestration  (used from Phase 2 onward)
+#   Data Validation
+#   UI
+#   Utilities & Dev
+# ============================================================
+
+# ── Graph Database ───────────────────────────────────────────
+neo4j==5.28.1               # Official Neo4j Python driver (Bolt protocol)
+
+# ── LLM & Orchestration (Phase 2+) ──────────────────────────
+langchain==0.3.25           # Core LangChain framework
+langchain-core==0.3.65      # Primitives: prompts, output parsers, runnables
+langchain-community==0.3.24 # Document loaders, integrations
+langchain-groq==0.3.2       # Groq LLM integration (Llama 3.1 70B — fast + free)
+langchain-openai==0.3.21    # OpenAI integration (fallback)
+langgraph==0.2.74           # Stateful agent graphs (Phase 3+)
+
+# ── Data Validation ──────────────────────────────────────────
+pydantic==2.11.7            # Runtime type enforcement on all data
+pydantic-settings==2.10.1   # Settings management from .env files
+
+# ── Document Processing (Phase 2) ───────────────────────────
+pypdf==5.8.0                # PDF document loading
+beautifulsoup4==4.13.4      # HTML parsing for web scraping
+lxml==5.4.0                 # Fast XML/HTML parser (bs4 backend)
+requests==2.32.4            # HTTP requests for web loaders
+
+# ── Entity Resolution (Phase 2) ─────────────────────────────
+rapidfuzz==3.13.0           # Fast fuzzy string matching (Levenshtein, token sort)
+
+# ── UI ───────────────────────────────────────────────────────
+streamlit==1.46.1           # Web UI framework
+streamlit-agraph==0.0.45    # Interactive graph visualization in Streamlit
+
+# ── Utilities ────────────────────────────────────────────────
+python-dotenv==1.1.0        # Load .env files into os.environ
+tenacity==9.1.2             # Retry logic with exponential backoff
+rich==14.0.0                # Beautiful terminal output (dev/debug)
+
+# ── Testing ──────────────────────────────────────────────────
+pytest==8.4.1               # Test runner
+pytest-asyncio==1.0.0       # Async test support

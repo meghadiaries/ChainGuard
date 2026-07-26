@@ -1,0 +1,147 @@
+version: "3.9"
+
+# ============================================================
+# Supply Chain Knowledge Graph — Docker Compose
+# ============================================================
+#
+# Services:
+#   neo4j     — Graph database (Neo4j 5.x Community + GDS plugin)
+#   streamlit — Web UI (Streamlit app)
+#
+# How to run:
+#   docker compose up -d          # Start all services (detached)
+#   docker compose logs -f        # Stream logs
+#   docker compose down -v        # Stop and remove volumes
+#   docker compose ps             # Check service health
+#
+# Ports exposed to host:
+#   http://localhost:7474  — Neo4j Browser (explore graph visually)
+#   bolt://localhost:7687  — Neo4j Bolt protocol (app connections)
+#   http://localhost:8501  — Streamlit UI
+#
+# Interview talking point — service dependency ordering:
+#   Streamlit depends on Neo4j with condition: service_healthy
+#   This prevents connection race conditions at startup.
+#   Docker checks the healthcheck every 10s; only marks healthy after
+#   3 consecutive passes. Same pattern Kubernetes uses for readiness probes.
+# ============================================================
+
+services:
+
+  # ──────────────────────────────────────────
+  # Neo4j — Graph Database
+  # ──────────────────────────────────────────
+  neo4j:
+    image: neo4j:5.26-community
+    container_name: sckg-neo4j
+    restart: unless-stopped
+    ports:
+      - "7474:7474"   # HTTP — Neo4j Browser
+      - "7687:7687"   # Bolt — driver connections
+    environment:
+      # Auth: username/password (change in production)
+      NEO4J_AUTH: neo4j/changeme123
+
+      # GDS plugin — required for Phase 3 centrality algorithms (PageRank, Betweenness)
+      NEO4J_PLUGINS: '["graph-data-science"]'
+
+      # Memory settings — tune based on your machine (1G heap is safe for dev)
+      NEO4J_server_memory_heap_initial__size: 512m
+      NEO4J_server_memory_heap_max__size: 1G
+      NEO4J_server_memory_pagecache_size: 512m
+
+      # Allow CSV import from /import directory (used by seed script)
+      NEO4J_dbms_security_allow__csv__import__from__file__urls: "true"
+
+      # Log level
+      NEO4J_dbms_logs_debug_level: INFO
+
+    volumes:
+      # Persist graph data across container restarts
+      # Interview talking point: Docker volumes are bind-mounted host directories.
+      # Data survives container restarts the same way a database WAL persists
+      # across process restarts — it's independent of the container lifecycle.
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+      - neo4j_plugins:/plugins
+
+      # Import directory for CSV seed files
+      - ./neo4j/import:/var/lib/neo4j/import
+
+    healthcheck:
+      # Liveness probe: run a trivial Cypher statement via cypher-shell
+      # If it returns successfully, Neo4j is ready to accept connections.
+      # Interview talking point: this is identical in concept to a Kubernetes
+      # liveness probe — the orchestrator periodically checks the endpoint
+      # and restarts the container if it fails repeatedly.
+      test: ["CMD", "cypher-shell", "-u", "neo4j", "-p", "changeme123", "RETURN 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s   # Give Neo4j time to initialize before probing
+
+    networks:
+      - sckg-net
+
+  # ──────────────────────────────────────────
+  # Streamlit — Web UI
+  # ──────────────────────────────────────────
+  streamlit:
+    build:
+      context: .
+      dockerfile: Dockerfile.streamlit
+    container_name: sckg-ui
+    restart: unless-stopped
+    ports:
+      - "8501:8501"
+    environment:
+      # Connection details — uses Docker service name, not localhost
+      # Interview talking point: containers discover each other via Docker's
+      # embedded DNS. "neo4j" resolves to the neo4j container's IP within
+      # the sckg-net bridge network, similar to Kubernetes service DNS.
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USER: neo4j
+      NEO4J_PASSWORD: changeme123
+
+      # LLM API keys (loaded from .env file — see .env.example)
+      GROQ_API_KEY: ${GROQ_API_KEY}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}   # Optional fallback
+
+      # Python path so app can import from project root
+      PYTHONPATH: /app
+
+    volumes:
+      # Bind-mount app code so changes reflect without rebuilding
+      - ./app:/app/app
+      - ./models:/app/models
+      - ./agent:/app/agent
+      - ./ingestion:/app/ingestion
+      - ./eval:/app/eval
+
+    depends_on:
+      neo4j:
+        condition: service_healthy   # Don't start until Neo4j passes health check
+
+    networks:
+      - sckg-net
+
+# ──────────────────────────────────────────
+# Named Volumes
+# ──────────────────────────────────────────
+volumes:
+  neo4j_data:
+    # Persists the actual graph database files
+  neo4j_logs:
+    # Persists Neo4j server logs
+  neo4j_plugins:
+    # Persists downloaded plugins (GDS) to avoid re-download on restart
+
+# ──────────────────────────────────────────
+# Networks
+# ──────────────────────────────────────────
+networks:
+  sckg-net:
+    driver: bridge
+    # Bridge network: each container gets its own IP in the same subnet.
+    # Containers can reach each other by service name.
+    # Host cannot directly reach containers except through exposed ports.
