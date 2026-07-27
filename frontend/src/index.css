@@ -1,0 +1,88 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Global Reset ─────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 16px; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+body {
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: #060E1E;
+  color: #D2E4F6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+#root { min-height: 100vh; display: flex; }
+
+/* ── Scrollbar ─────────────────────────────────── */
+::-webkit-scrollbar            { width: 5px; height: 5px; }
+::-webkit-scrollbar-track      { background: transparent; }
+::-webkit-scrollbar-thumb      { background: rgba(255,255,255,0.08); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover{ background: rgba(255,255,255,0.14); }
+
+/* ── Selection ─────────────────────────────────── */
+::selection { background: rgba(200,128,26,0.25); color: #E09030; }
+
+/* ── Utilities ─────────────────────────────────── */
+.font-display { font-family: 'Syne', sans-serif; }
+.font-mono    { font-family: 'JetBrains Mono', monospace; }
+.font-body    { font-family: 'DM Sans', sans-serif; }
+
+/* ── Focus Ring ────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid rgba(200,128,26,0.6);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ── Dot grid background (applied via class) ────── */
+.bg-dot-grid {
+  background-image: radial-gradient(rgba(255,255,255,0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* ── Table base ─────────────────────────────────── */
+.cg-table { width: 100%; border-collapse: collapse; font-family: 'DM Sans', sans-serif; }
+.cg-table th {
+  font-size: 0.68rem; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; color: #32485E;
+  padding: 10px 14px; text-align: left;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.cg-table td {
+  font-size: 0.82rem; color: #D2E4F6;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.cg-table tr:last-child td { border-bottom: none; }
+.cg-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+/* ── Textarea / Input reset ─────────────────────── */
+textarea, input, select {
+  font-family: 'DM Sans', sans-serif;
+  background: #0A1628;
+  color: #D2E4F6;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 0.85rem;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  width: 100%;
+}
+textarea:focus, input:focus, select:focus {
+  outline: none;
+  border-color: rgba(200,128,26,0.5);
+  box-shadow: 0 0 0 3px rgba(200,128,26,0.08);
+}
+textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
+
+/* ── Reduced motion ─────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
