@@ -37,6 +37,36 @@ export function useGraph(rels = 'SUPPLIES_TO|PRODUCES|AFFECTED_BY') {
   return useFetch(`/api/graph?rels=${encodeURIComponent(rels)}`, [rels])
 }
 
+export function useAllNodes() {
+  return useFetch('/api/graph/nodes/all')
+}
+
+/**
+ * useNodeDetail — fetches on demand (not on mount).
+ * Call fetch(nodeId) to load; data resets when nodeId changes.
+ */
+export function useNodeDetail() {
+  const [data, setData]       = useState(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError]     = useState(null)
+
+  const fetch = useCallback(async (nodeId) => {
+    if (nodeId == null) { setData(null); return }
+    setLoading(true); setError(null); setData(null)
+    try {
+      const res = await window.fetch(`/api/graph/node/${nodeId}`)
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      setData(await res.json())
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  return { data, loading, error, fetch }
+}
+
 export function useRiskSuppliers() {
   return useFetch('/api/risk/suppliers')
 }

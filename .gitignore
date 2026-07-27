@@ -40,3 +40,12 @@ htmlcov/
 # ── Data (don't commit raw articles) ────────────────────────
 data/articles/*.pdf
 data/articles/*.html
+
+# ── Frontend / Node.js ───────────────────────────────────────
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+.eslintcache
+*.local
+
