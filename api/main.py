@@ -8,6 +8,7 @@ import os
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from neo4j import GraphDatabase
+from .routers import ingestion
 
 app = FastAPI(title="ChainGuard API", version="1.0.0")
 
@@ -17,6 +18,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Include routers
+app.include_router(ingestion.router)
+
 
 NEO4J_URI      = os.getenv("NEO4J_URI",      "bolt://neo4j:7687")
 NEO4J_USER     = os.getenv("NEO4J_USER",     "neo4j")

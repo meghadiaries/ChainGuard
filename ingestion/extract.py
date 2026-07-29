@@ -8,8 +8,14 @@ In production, replace the mock_extract_with_llm function with a real LLM call
 conforming to the Pydantic models in models/ontology.py and models/relationships.py.
 """
 
+import sys
+import os
 from typing import List, Dict, Any
 from pydantic import ValidationError
+
+# Add the parent directory to sys.path to allow importing from models
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 from models.ontology import (
     Supplier,
     Component,
