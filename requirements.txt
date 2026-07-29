@@ -48,3 +48,4 @@ rich==14.0.0                # Beautiful terminal output (dev/debug)
 # ── Testing ──────────────────────────────────────────────────
 pytest==8.4.1               # Test runner
 pytest-asyncio==1.0.0       # Async test support
+anthropic==0.35.0
